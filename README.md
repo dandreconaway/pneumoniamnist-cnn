@@ -2,7 +2,7 @@
 
 A compact convolutional neural network (CNN) in PyTorch that classifies 28×28 pediatric chest X-rays from [PneumoniaMNIST](https://medmnist.com/) as **normal** or **pneumonia**. Built for RBIF-125 (Week 5: Deep Learning Architectures & GitHub) at Brandeis University.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](COLAB_LINK_HERE)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/10M_hutIjSm0PQFhn0EU_XUAyxSQ5dxeP?usp=sharing)
 
 ## Dataset
 
@@ -41,22 +41,24 @@ Horizontal flips are intentionally **not** used: the heart sits on the left, so 
 
 ## Results (test set, n = 624)
 
-> TODO: copy these from the "TEST SET" printout at the end of each Colab run (val-selected threshold column).
-
 | Experiment | ROC-AUC | Accuracy | Sensitivity | Specificity | F1 |
 |---|---|---|---|---|---|
-| baseline | | | | | |
-| improved | | | | | |
+| baseline | 0.964 | 0.891 | 0.995 | 0.718 | 0.919 |
+| improved | **0.979** | **0.936** | 0.987 | **0.850** | **0.951** |
 | *Reference: ResNet-18 (28), MedMNIST v2 paper* | *0.944* | *0.854* | | | |
+
+Metrics use the decision threshold chosen on the validation set (baseline 0.875, improved 0.335). The improved preset raises specificity by 13 points (0.718 → 0.850) while giving up less than 1 point of sensitivity, and both models beat the ResNet-18 reference on AUC and accuracy with about 1/40th of its parameters.
+
+The main remaining error is false positives: normal X-rays called pneumonia. On the test set, the default 0.5 threshold scored slightly better than the validation-selected one (accuracy 0.939 vs 0.936). This reflects the known distribution shift between PneumoniaMNIST's validation and test splits; the validation-selected threshold is still reported because tuning on the test set would leak information.
 
 ## How to run
 
-**Google Colab (recommended):** open the notebook with the badge above, choose Runtime → Change runtime type → **T4 GPU**, then Runtime → Run all. Training takes about a minute on a T4.
+**Google Colab (recommended):** open the notebook with the badge above, choose Runtime → Change runtime type → **T4 GPU**, then Runtime → Run all. Training takes about a minute on a T4. Set `EXPERIMENT = "baseline"` or `"improved"` in the Configuration cell to switch presets.
 
 **Locally:**
 
 ```bash
-git clone https://github.com/GITHUB_USERNAME/pneumoniamnist-cnn.git
+git clone https://github.com/dandreconaway/pneumoniamnist-cnn.git
 cd pneumoniamnist-cnn
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -80,7 +82,7 @@ The dataset (~4 MB) downloads automatically to `~/.medmnist/` on first run.
 | Branch | Purpose | Outcome |
 |---|---|---|
 | `main` | stable code | baseline CNN, then merged experiments |
-| `experiment/augmentation-dropout` | add augmentation, dropout and class-weighted loss | merged via pull request |
+| `experiment/augmentation-dropout` | add augmentation, dropout and class-weighted loss | merged via [pull request #1](https://github.com/dandreconaway/pneumoniamnist-cnn/pull/1) |
 | `experiment/high-learning-rate` | test lr = 0.1 | merged via pull request, then **reverted** with `git revert` |
 
 `git revert` was used instead of `git reset` because the commit had already been pushed: revert adds a new commit that undoes the change, so the shared history stays intact and the failed experiment stays documented.
