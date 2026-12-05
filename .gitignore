@@ -1,0 +1,18 @@
+# Data and model artifacts (downloaded/regenerated, too large for Git)
+*.npz
+*.pt
+*.pth
+data/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*Zone.Identifier
+.vscode/
